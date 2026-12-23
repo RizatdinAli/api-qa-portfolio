@@ -1,0 +1,4255 @@
+{
+  "collection": {
+    "item": [
+      {
+        "id": "e11b1af5-02f5-4ecb-9b33-2b3d0181bf81",
+        "name": "01. Health",
+        "description": {
+          "content": "Проверка доступности стенда.",
+          "type": "text/plain"
+        },
+        "item": [
+          {
+            "id": "012abb37-6da8-4e92-a8a8-eabc16eaee88",
+            "name": "GET /ping — health check",
+            "request": {
+              "description": {
+                "content": "Проверка доступности учебного API.",
+                "type": "text/plain"
+              },
+              "url": {
+                "path": [
+                  "ping"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "480a4ee3-df64-4c04-be61-7d0755b9bff7",
+                  "type": "text/javascript",
+                  "exec": [
+                    "(function () {",
+                    "pm.test(\"Status code is 201\", function () {",
+                    "    pm.response.to.have.status(201);",
+                    "});",
+                    "pm.test(\"Body is Created\", function () {",
+                    "    pm.expect(pm.response.text()).to.eql(\"Created\");",
+                    "});",
+                    "})();"
+                  ],
+                  "_lastExecutionId": "501bd3fe-93ca-47b8-b0f2-e8c119dee738"
+                }
+              }
+            ]
+          }
+        ],
+        "event": []
+      },
+      {
+        "id": "e4e54274-e344-40cb-9453-66d8ab4e060e",
+        "name": "02. Auth",
+        "description": {
+          "content": "Получение токена и негативная проверка неверных учётных данных.",
+          "type": "text/plain"
+        },
+        "item": [
+          {
+            "id": "8acfcd65-0196-4d6d-8914-0197b8abea05",
+            "name": "POST /auth — get token",
+            "request": {
+              "description": {
+                "content": "Получение токена для операций изменения. В публичном учебном API используются документированные тестовые данные.",
+                "type": "text/plain"
+              },
+              "url": {
+                "path": [
+                  "auth"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Accept",
+                  "value": "application/json"
+                }
+              ],
+              "method": "POST",
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "3a42e5d6-dee8-4976-89a9-247f5b73752e",
+                  "type": "text/javascript",
+                  "exec": [
+                    "(function () {",
+                    "pm.test(\"Status code is 200\", function () {",
+                    "    pm.response.to.have.status(200);",
+                    "});",
+                    "const data = pm.response.json();",
+                    "pm.test(\"Response contains a non-empty token\", function () {",
+                    "    pm.expect(data.token).to.be.a(\"string\").and.not.empty;",
+                    "});",
+                    "pm.collectionVariables.set(\"token\", data.token);",
+                    "})();"
+                  ],
+                  "_lastExecutionId": "ae6e1ccf-e780-459c-b956-148937b6c5f4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "790d10ed-2068-4ebe-89cd-73a55a475878",
+            "name": "POST /auth — invalid credentials",
+            "request": {
+              "description": {
+                "content": "Негативная проверка: неверный пароль не должен выдавать токен. Наблюдаемое контрактное поведение демо-API: HTTP 200 с reason=Bad credentials.",
+                "type": "text/plain"
+              },
+              "url": {
+                "path": [
+                  "auth"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Accept",
+                  "value": "application/json"
+                }
+              ],
+              "method": "POST",
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"wrong-password\"\n}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "d149a925-4104-4658-94da-389399e9fd40",
+                  "type": "text/javascript",
+                  "exec": [
+                    "(function () {",
+                    "pm.test(\"Status code is 200 (observed demo API contract)\", function () {",
+                    "    pm.response.to.have.status(200);",
+                    "});",
+                    "const data = pm.response.json();",
+                    "pm.test(\"Reason is Bad credentials\", function () {",
+                    "    pm.expect(data.reason).to.eql(\"Bad credentials\");",
+                    "});",
+                    "pm.test(\"Token is not returned\", function () {",
+                    "    pm.expect(data).to.not.have.property(\"token\");",
+                    "});",
+                    "})();"
+                  ],
+                  "_lastExecutionId": "74b09144-e6b6-44fd-ba66-a6ccb2f7d0e1"
+                }
+              }
+            ]
+          }
+        ],
+        "event": []
+      },
+      {
+        "id": "eb5d6640-7c1d-47eb-8425-45e3d45ef6a0",
+        "name": "03. Booking lifecycle",
+        "description": {
+          "content": "Создание, чтение, фильтрация, полное и частичное обновление, удаление брони.",
+          "type": "text/plain"
+        },
+        "item": [
+          {
+            "id": "8f1a0caf-1b71-45fa-b1b9-542c271cfee7",
+            "name": "POST /booking — create booking",
+            "request": {
+              "description": {
+                "content": "Создание бронирования и сохранение bookingid в переменной коллекции для последующих запросов.",
+                "type": "text/plain"
+              },
+              "url": {
+                "path": [
+                  "booking"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Accept",
+                  "value": "application/json"
+                }
+              ],
+              "method": "POST",
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"firstname\": \"{{qa_firstname}}\",\n  \"lastname\": \"QA\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{qa_checkin}}\",\n    \"checkout\": \"{{qa_checkout}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "prerequest",
+                "script": {
+                  "id": "b8f59a13-66e8-432c-8603-039bcecb39b7",
+                  "type": "text/javascript",
+                  "exec": [
+                    "(function () {",
+                    "const stamp = Date.now();",
+                    "pm.collectionVariables.set(\"qa_firstname\", \"AliQA\" + stamp);",
+                    "function fmt(d) { return d.toISOString().slice(0, 10); }",
+                    "const now = new Date();",
+                    "const checkin = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 30));",
+                    "const checkout = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 32));",
+                    "pm.collectionVariables.set(\"qa_checkin\", fmt(checkin));",
+                    "pm.collectionVariables.set(\"qa_checkout\", fmt(checkout));",
+                    "})();"
+                  ],
+                  "_lastExecutionId": "fec167c1-2e50-479f-baa1-61b37165229e"
+                }
+              },
+              {
+                "listen": "test",
+                "script": {
+                  "id": "5064acb9-36aa-4e86-b98e-4a54e30b12c1",
+                  "type": "text/javascript",
+                  "exec": [
+                    "(function () {",
+                    "const data = pm.response.json();",
+                    "pm.test(\"Status code is 200\", function () {",
+                    "    pm.response.to.have.status(200);",
+                    "});",
+                    "pm.test(\"Response has numeric bookingid\", function () {",
+                    "    pm.expect(data.bookingid).to.be.a(\"number\");",
+                    "});",
+                    "pm.test(\"Booking echoes request data\", function () {",
+                    "    pm.expect(data.booking.firstname).to.eql(pm.collectionVariables.get(\"qa_firstname\"));",
+                    "    pm.expect(data.booking.lastname).to.eql(\"QA\");",
+                    "    pm.expect(data.booking.totalprice).to.eql(150);",
+                    "    pm.expect(data.booking.depositpaid).to.eql(true);",
+                    "    pm.expect(data.booking.bookingdates.checkin).to.eql(pm.collectionVariables.get(\"qa_checkin\"));",
+                    "    pm.expect(data.booking.bookingdates.checkout).to.eql(pm.collectionVariables.get(\"qa_checkout\"));",
+                    "    pm.expect(data.booking.additionalneeds).to.eql(\"Breakfast\");",
+                    "});",
+                    "pm.collectionVariables.set(\"bookingid\", data.bookingid);",
+                    "})();"
+                  ],
+                  "_lastExecutionId": "e9e15c88-9a9f-46e4-be48-fba3ca1ee3c0"
+                }
+              }
+            ]
+          },
+          {
+            "id": "952e68e3-5ba3-4d23-9f2c-a31895606c9e",
+            "name": "GET /booking/{id} — read created booking",
+            "request": {
+              "description": {
+                "content": "Получение созданной брони и сверка сохранённых полей.",
+                "type": "text/plain"
+              },
+              "url": {
+                "path": [
+                  "booking",
+                  "{{bookingid}}"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Accept",
+                  "value": "application/json"
+                }
+              ],
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "b87e7517-7796-4e4a-9814-e4fbe126e6e7",
+                  "type": "text/javascript",
+                  "exec": [
+                    "(function () {",
+                    "const data = pm.response.json();",
+                    "pm.test(\"Status code is 200\", function () {",
+                    "    pm.response.to.have.status(200);",
+                    "});",
+                    "pm.test(\"Returned booking matches created booking\", function () {",
+                    "    pm.expect(data.firstname).to.eql(pm.collectionVariables.get(\"qa_firstname\"));",
+                    "    pm.expect(data.lastname).to.eql(\"QA\");",
+                    "    pm.expect(data.totalprice).to.eql(150);",
+                    "    pm.expect(data.depositpaid).to.eql(true);",
+                    "    pm.expect(data.additionalneeds).to.eql(\"Breakfast\");",
+                    "    pm.expect(data.bookingdates.checkin).to.eql(pm.collectionVariables.get(\"qa_checkin\"));",
+                    "    pm.expect(data.bookingdates.checkout).to.eql(pm.collectionVariables.get(\"qa_checkout\"));",
+                    "});",
+                    "})();"
+                  ],
+                  "_lastExecutionId": "c09c638a-6c7b-4e0c-bd59-79185273c9f4"
+                }
+              }
+            ]
+          },
+          {
+            "id": "4b5ddb5c-2f76-4789-9006-c53500722ca0",
+            "name": "GET /booking?firstname=... — filter",
+            "request": {
+              "description": {
+                "content": "Фильтрация по уникальному имени, сгенерированному для текущего запуска.",
+                "type": "text/plain"
+              },
+              "url": {
+                "path": [
+                  "booking"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [
+                  {
+                    "key": "firstname",
+                    "value": "{{qa_firstname}}"
+                  },
+                  {
+                    "key": "lastname",
+                    "value": "QA"
+                  }
+                ],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Accept",
+                  "value": "application/json"
+                }
+              ],
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "3fea4ac6-34f9-48d8-86dc-0b241f45fe9c",
+                  "type": "text/javascript",
+                  "exec": [
+                    "(function () {",
+                    "const list = pm.response.json();",
+                    "pm.test(\"Status code is 200\", function () {",
+                    "    pm.response.to.have.status(200);",
+                    "});",
+                    "pm.test(\"Response is an array\", function () {",
+                    "    pm.expect(list).to.be.an(\"array\");",
+                    "});",
+                    "pm.test(\"Filter result contains created bookingid\", function () {",
+                    "    const id = Number(pm.collectionVariables.get(\"bookingid\"));",
+                    "    pm.expect(list.map(function (x) { return x.bookingid; })).to.include(id);",
+                    "});",
+                    "})();"
+                  ],
+                  "_lastExecutionId": "1005a7a0-fd38-453e-9786-a4ddd95cc23b"
+                }
+              }
+            ]
+          },
+          {
+            "id": "a3eb318c-0ae3-46e1-b0b9-330b89661b50",
+            "name": "PUT /booking/{id} — full update",
+            "request": {
+              "description": {
+                "content": "Полное обновление брони с авторизацией по cookie token.",
+                "type": "text/plain"
+              },
+              "url": {
+                "path": [
+                  "booking",
+                  "{{bookingid}}"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Accept",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cookie",
+                  "value": "token={{token}}"
+                }
+              ],
+              "method": "PUT",
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"firstname\": \"{{qa_firstname}}\",\n  \"lastname\": \"QA-Updated\",\n  \"totalprice\": 200,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"{{qa_checkin}}\",\n    \"checkout\": \"{{qa_checkout}}\"\n  },\n  \"additionalneeds\": \"Late checkout\"\n}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "ad15e30e-e66e-4738-82dc-6b755f713b2d",
+                  "type": "text/javascript",
+                  "exec": [
+                    "(function () {",
+                    "const data = pm.response.json();",
+                    "pm.test(\"Status code is 200\", function () {",
+                    "    pm.response.to.have.status(200);",
+                    "});",
+                    "pm.test(\"Booking was fully updated\", function () {",
+                    "    pm.expect(data.firstname).to.eql(pm.collectionVariables.get(\"qa_firstname\"));",
+                    "    pm.expect(data.lastname).to.eql(\"QA-Updated\");",
+                    "    pm.expect(data.totalprice).to.eql(200);",
+                    "    pm.expect(data.depositpaid).to.eql(false);",
+                    "    pm.expect(data.additionalneeds).to.eql(\"Late checkout\");",
+                    "});",
+                    "})();"
+                  ],
+                  "_lastExecutionId": "e1903926-ebe6-4494-8edd-91b49cac5b16"
+                }
+              }
+            ]
+          },
+          {
+            "id": "6502ad12-3d37-4fde-8f53-12b01c1f228a",
+            "name": "PATCH /booking/{id} — partial update",
+            "request": {
+              "description": {
+                "content": "Частичное обновление: меняется только additionalneeds, остальные поля должны сохраниться.",
+                "type": "text/plain"
+              },
+              "url": {
+                "path": [
+                  "booking",
+                  "{{bookingid}}"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Accept",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cookie",
+                  "value": "token={{token}}"
+                }
+              ],
+              "method": "PATCH",
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"additionalneeds\": \"Dinner\"\n}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "a178beea-d157-4e8c-bf2f-d96d5d01bc84",
+                  "type": "text/javascript",
+                  "exec": [
+                    "(function () {",
+                    "const data = pm.response.json();",
+                    "pm.test(\"Status code is 200\", function () {",
+                    "    pm.response.to.have.status(200);",
+                    "});",
+                    "pm.test(\"Additionalneeds changed\", function () {",
+                    "    pm.expect(data.additionalneeds).to.eql(\"Dinner\");",
+                    "});",
+                    "pm.test(\"Other fields are preserved\", function () {",
+                    "    pm.expect(data.firstname).to.eql(pm.collectionVariables.get(\"qa_firstname\"));",
+                    "    pm.expect(data.lastname).to.eql(\"QA-Updated\");",
+                    "    pm.expect(data.totalprice).to.eql(200);",
+                    "    pm.expect(data.depositpaid).to.eql(false);",
+                    "});",
+                    "})();"
+                  ],
+                  "_lastExecutionId": "6fe1a211-d3fa-400d-a2cd-f6ad6478383a"
+                }
+              }
+            ]
+          },
+          {
+            "id": "09f05564-09e4-4a72-8150-04036f8a0726",
+            "name": "DELETE /booking/{id} — delete booking",
+            "request": {
+              "description": {
+                "content": "Удаление брони с авторизацией. Restful Booker документирует ответ 201 Created.",
+                "type": "text/plain"
+              },
+              "url": {
+                "path": [
+                  "booking",
+                  "{{bookingid}}"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Accept",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Cookie",
+                  "value": "token={{token}}"
+                }
+              ],
+              "method": "DELETE"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "2bcf931d-6c43-4d34-b4d9-1f81b6d3dc80",
+                  "type": "text/javascript",
+                  "exec": [
+                    "(function () {",
+                    "pm.test(\"Status code is 201\", function () {",
+                    "    pm.response.to.have.status(201);",
+                    "});",
+                    "pm.test(\"Body is Created\", function () {",
+                    "    pm.expect(pm.response.text()).to.eql(\"Created\");",
+                    "});",
+                    "})();"
+                  ],
+                  "_lastExecutionId": "895c2b74-69a8-4ff3-9304-57b1f225921b"
+                }
+              }
+            ]
+          },
+          {
+            "id": "061cd3cf-1733-458d-ab4b-f98fecef6255",
+            "name": "GET /booking/{id} — deleted booking returns 404",
+            "request": {
+              "description": {
+                "content": "Негативная проверка: удалённая бронь больше не доступна.",
+                "type": "text/plain"
+              },
+              "url": {
+                "path": [
+                  "booking",
+                  "{{bookingid}}"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Accept",
+                  "value": "application/json"
+                }
+              ],
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "c8d385ea-8ae3-447d-9c0a-497ea298e87a",
+                  "type": "text/javascript",
+                  "exec": [
+                    "(function () {",
+                    "pm.test(\"Status code is 404\", function () {",
+                    "    pm.response.to.have.status(404);",
+                    "});",
+                    "})();"
+                  ],
+                  "_lastExecutionId": "a5350e78-fd66-40b0-a6f3-193e70be315b"
+                }
+              }
+            ]
+          }
+        ],
+        "event": []
+      },
+      {
+        "id": "4d30134e-08e2-49cb-ac08-886f5774b1b1",
+        "name": "04. Negative checks",
+        "description": {
+          "content": "Негативные проверки чтения и управления доступом.",
+          "type": "text/plain"
+        },
+        "item": [
+          {
+            "id": "0ff4c3c7-3ee4-44d7-8937-69848fe0fd3d",
+            "name": "GET /booking/{missing id} — 404",
+            "request": {
+              "description": {
+                "content": "Негативная проверка: несуществующий идентификатор возвращает 404.",
+                "type": "text/plain"
+              },
+              "url": {
+                "path": [
+                  "booking",
+                  "999999999"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Accept",
+                  "value": "application/json"
+                }
+              ],
+              "method": "GET"
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "c30a1e18-e2fd-40a1-ab10-e0196cef4d7c",
+                  "type": "text/javascript",
+                  "exec": [
+                    "(function () {",
+                    "pm.test(\"Status code is 404\", function () {",
+                    "    pm.response.to.have.status(404);",
+                    "});",
+                    "})();"
+                  ],
+                  "_lastExecutionId": "24a7ee95-2660-4c4d-8ea7-1d49e6c8971f"
+                }
+              }
+            ]
+          },
+          {
+            "id": "8c2d9251-2cdf-44da-ad6a-e2961c0ac6a0",
+            "name": "PUT /booking/{id} — without token is rejected",
+            "request": {
+              "description": {
+                "content": "Негативная проверка доступа: изменение без токена должно быть запрещено. Запрос не должен изменить данные.",
+                "type": "text/plain"
+              },
+              "url": {
+                "path": [
+                  "booking",
+                  "1"
+                ],
+                "host": [
+                  "{{baseUrl}}"
+                ],
+                "query": [],
+                "variable": []
+              },
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                },
+                {
+                  "key": "Accept",
+                  "value": "application/json"
+                }
+              ],
+              "method": "PUT",
+              "body": {
+                "mode": "raw",
+                "raw": "{\n  \"firstname\": \"Unauthorized\",\n  \"lastname\": \"Request\",\n  \"totalprice\": 1,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-01\",\n    \"checkout\": \"2027-01-02\"\n  }\n}",
+                "options": {
+                  "raw": {
+                    "language": "json"
+                  }
+                }
+              }
+            },
+            "response": [],
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "id": "664f8555-6b37-41da-9dad-570e325b129e",
+                  "type": "text/javascript",
+                  "exec": [
+                    "(function () {",
+                    "pm.test(\"Status code is 403\", function () {",
+                    "    pm.response.to.have.status(403);",
+                    "});",
+                    "})();"
+                  ],
+                  "_lastExecutionId": "e6c79f86-5bf5-4f62-a44d-ae5ff111e0b2"
+                }
+              }
+            ]
+          }
+        ],
+        "event": []
+      }
+    ],
+    "event": [],
+    "variable": [
+      {
+        "type": "any",
+        "value": "https://restful-booker.herokuapp.com",
+        "key": "baseUrl"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "bookingid"
+      },
+      {
+        "type": "any",
+        "value": "",
+        "key": "token"
+      }
+    ],
+    "info": {
+      "_postman_id": "aa83ccc9-f70f-4140-b68d-bafba5b5b003",
+      "name": "Restful Booker — API QA Portfolio",
+      "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+      "description": {
+        "content": "Учебная коллекция для демонстрации тестирования REST API. Публичный стенд: https://restful-booker.herokuapp.com. Запуск: npm test (Newman).",
+        "type": "text/plain"
+      }
+    }
+  },
+  "environment": {
+    "_": {
+      "postman_variable_scope": "environment"
+    },
+    "id": "qa-api-portfolio-restful-booker-env",
+    "name": "Restful Booker — QA",
+    "description": {
+      "content": "Публичный учебный API. Секретов нет: admin/password123 — документированные тестовые данные.",
+      "type": "text/plain"
+    },
+    "values": [
+      {
+        "type": "any",
+        "value": "https://restful-booker.herokuapp.com",
+        "key": "baseUrl"
+      }
+    ]
+  },
+  "globals": {
+    "id": "dc56e7d4-3468-4d57-bace-b0c794220385",
+    "values": []
+  },
+  "run": {
+    "stats": {
+      "iterations": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      },
+      "items": {
+        "total": 12,
+        "pending": 0,
+        "failed": 0
+      },
+      "scripts": {
+        "total": 13,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequests": {
+        "total": 12,
+        "pending": 0,
+        "failed": 0
+      },
+      "requests": {
+        "total": 12,
+        "pending": 0,
+        "failed": 0
+      },
+      "tests": {
+        "total": 12,
+        "pending": 0,
+        "failed": 0
+      },
+      "assertions": {
+        "total": 25,
+        "pending": 0,
+        "failed": 0
+      },
+      "testScripts": {
+        "total": 12,
+        "pending": 0,
+        "failed": 0
+      },
+      "prerequestScripts": {
+        "total": 1,
+        "pending": 0,
+        "failed": 0
+      }
+    },
+    "timings": {
+      "responseAverage": 186.25,
+      "responseMin": 150,
+      "responseMax": 567,
+      "responseSd": 114.80862699872918,
+      "dnsAverage": 0,
+      "dnsMin": 0,
+      "dnsMax": 0,
+      "dnsSd": 0,
+      "firstByteAverage": 0,
+      "firstByteMin": 0,
+      "firstByteMax": 0,
+      "firstByteSd": 0,
+      "started": 1798028954575,
+      "completed": 1798028957801
+    },
+    "executions": [
+      {
+        "cursor": {
+          "position": 0,
+          "iteration": 0,
+          "length": 12,
+          "cycles": 1,
+          "empty": false,
+          "eof": false,
+          "bof": true,
+          "cr": false,
+          "ref": "c7882137-88e4-46ca-b565-8e5071c6bc42",
+          "httpRequestId": "0467c138-275e-4fc6-8530-522cf17b25d7"
+        },
+        "item": {
+          "id": "012abb37-6da8-4e92-a8a8-eabc16eaee88",
+          "name": "GET /ping — health check",
+          "request": {
+            "description": {
+              "content": "Проверка доступности учебного API.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "ping"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "480a4ee3-df64-4c04-be61-7d0755b9bff7",
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Body is Created\", function () {",
+                  "    pm.expect(pm.response.text()).to.eql(\"Created\");",
+                  "});",
+                  "})();"
+                ],
+                "_lastExecutionId": "501bd3fe-93ca-47b8-b0f2-e8c119dee738"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Проверка доступности учебного API.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "ping"
+            ],
+            "host": [
+              "restful-booker",
+              "herokuapp",
+              "com"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Accept",
+              "value": "*/*",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "1bc96d9f-8f9c-4fbf-bcd9-315965796db4",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "restful-booker.herokuapp.com",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "34a2b66d-764c-4df8-b461-cb72b5aef551",
+          "status": "Created",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Length",
+              "value": "7"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/plain; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 23 Dec 2026 12:29:14 GMT"
+            },
+            {
+              "key": "Etag",
+              "value": "W/\"7-rM9AyJuqT6iOan/xHh+AW+7K/T8\""
+            },
+            {
+              "key": "Nel",
+              "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+            },
+            {
+              "key": "Report-To",
+              "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=CvfvJ680yj9YIQnKDD%2BbYqA0b9bllzsssS%2FsczaE7D4%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1798028954\"}],\"max_age\":3600}"
+            },
+            {
+              "key": "Reporting-Endpoints",
+              "value": "heroku-nel=\"https://nel.heroku.com/reports?s=CvfvJ680yj9YIQnKDD%2BbYqA0b9bllzsssS%2FsczaE7D4%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1798028954\""
+            },
+            {
+              "key": "Server",
+              "value": "Heroku"
+            },
+            {
+              "key": "Via",
+              "value": "1.1 heroku-router"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              67,
+              114,
+              101,
+              97,
+              116,
+              101,
+              100
+            ]
+          },
+          "cookie": [],
+          "responseTime": 567,
+          "responseSize": 7
+        },
+        "id": "012abb37-6da8-4e92-a8a8-eabc16eaee88",
+        "assertions": [
+          {
+            "assertion": "Status code is 201",
+            "skipped": false
+          },
+          {
+            "assertion": "Body is Created",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "7dcfc0dc-7810-42f2-b646-0ddd3a948203",
+          "length": 12,
+          "cycles": 1,
+          "position": 1,
+          "iteration": 0,
+          "httpRequestId": "df58fd0a-428c-4945-8910-5b1a01b9fa1a"
+        },
+        "item": {
+          "id": "8acfcd65-0196-4d6d-8914-0197b8abea05",
+          "name": "POST /auth — get token",
+          "request": {
+            "description": {
+              "content": "Получение токена для операций изменения. В публичном учебном API используются документированные тестовые данные.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "auth"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "3a42e5d6-dee8-4976-89a9-247f5b73752e",
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Response contains a non-empty token\", function () {",
+                  "    pm.expect(data.token).to.be.a(\"string\").and.not.empty;",
+                  "});",
+                  "pm.collectionVariables.set(\"token\", data.token);",
+                  "})();"
+                ],
+                "_lastExecutionId": "ae6e1ccf-e780-459c-b956-148937b6c5f4"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Получение токена для операций изменения. В публичном учебном API используются документированные тестовые данные.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "auth"
+            ],
+            "host": [
+              "restful-booker",
+              "herokuapp",
+              "com"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "bb573c9f-0bc6-4eb7-9cdb-cd91327e4eba",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "restful-booker.herokuapp.com",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "54",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"password123\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "6e90778b-a2ce-4920-932c-bb07ecefdbbf",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Length",
+              "value": "27"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 23 Dec 2026 12:29:15 GMT"
+            },
+            {
+              "key": "Etag",
+              "value": "W/\"1b-6jNvfubT0httdADQzO2TEUVDoY0\""
+            },
+            {
+              "key": "Nel",
+              "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+            },
+            {
+              "key": "Report-To",
+              "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=XZpTgw%2F%2FfjqOZEn5ALHafQI3RCdTOXu0gYOvOqNPCBU%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1798028955\"}],\"max_age\":3600}"
+            },
+            {
+              "key": "Reporting-Endpoints",
+              "value": "heroku-nel=\"https://nel.heroku.com/reports?s=XZpTgw%2F%2FfjqOZEn5ALHafQI3RCdTOXu0gYOvOqNPCBU%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1798028955\""
+            },
+            {
+              "key": "Server",
+              "value": "Heroku"
+            },
+            {
+              "key": "Via",
+              "value": "1.1 heroku-router"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              116,
+              111,
+              107,
+              101,
+              110,
+              34,
+              58,
+              34,
+              54,
+              54,
+              48,
+              100,
+              99,
+              52,
+              102,
+              53,
+              101,
+              99,
+              48,
+              53,
+              101,
+              54,
+              56,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 155,
+          "responseSize": 27
+        },
+        "id": "8acfcd65-0196-4d6d-8914-0197b8abea05",
+        "assertions": [
+          {
+            "assertion": "Status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Response contains a non-empty token",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "7daaba78-ec42-4dbb-bfc9-d1c2be7e2dc1",
+          "length": 12,
+          "cycles": 1,
+          "position": 2,
+          "iteration": 0,
+          "httpRequestId": "93000b20-b055-413f-9b27-4bb3cb300239"
+        },
+        "item": {
+          "id": "790d10ed-2068-4ebe-89cd-73a55a475878",
+          "name": "POST /auth — invalid credentials",
+          "request": {
+            "description": {
+              "content": "Негативная проверка: неверный пароль не должен выдавать токен. Наблюдаемое контрактное поведение демо-API: HTTP 200 с reason=Bad credentials.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "auth"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"wrong-password\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "d149a925-4104-4658-94da-389399e9fd40",
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test(\"Status code is 200 (observed demo API contract)\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Reason is Bad credentials\", function () {",
+                  "    pm.expect(data.reason).to.eql(\"Bad credentials\");",
+                  "});",
+                  "pm.test(\"Token is not returned\", function () {",
+                  "    pm.expect(data).to.not.have.property(\"token\");",
+                  "});",
+                  "})();"
+                ],
+                "_lastExecutionId": "74b09144-e6b6-44fd-ba66-a6ccb2f7d0e1"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Негативная проверка: неверный пароль не должен выдавать токен. Наблюдаемое контрактное поведение демо-API: HTTP 200 с reason=Bad credentials.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "auth"
+            ],
+            "host": [
+              "restful-booker",
+              "herokuapp",
+              "com"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "5e110ca7-374e-4773-9bce-e2fa53b0452c",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "restful-booker.herokuapp.com",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "57",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"wrong-password\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "c8245883-c8b4-461b-80e1-1b4298670115",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Length",
+              "value": "28"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 23 Dec 2026 12:29:15 GMT"
+            },
+            {
+              "key": "Etag",
+              "value": "W/\"1c-J3EiwfZwVQjKTKvpvazUfTni8fI\""
+            },
+            {
+              "key": "Nel",
+              "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+            },
+            {
+              "key": "Report-To",
+              "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=XZpTgw%2F%2FfjqOZEn5ALHafQI3RCdTOXu0gYOvOqNPCBU%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1798028955\"}],\"max_age\":3600}"
+            },
+            {
+              "key": "Reporting-Endpoints",
+              "value": "heroku-nel=\"https://nel.heroku.com/reports?s=XZpTgw%2F%2FfjqOZEn5ALHafQI3RCdTOXu0gYOvOqNPCBU%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1798028955\""
+            },
+            {
+              "key": "Server",
+              "value": "Heroku"
+            },
+            {
+              "key": "Via",
+              "value": "1.1 heroku-router"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              114,
+              101,
+              97,
+              115,
+              111,
+              110,
+              34,
+              58,
+              34,
+              66,
+              97,
+              100,
+              32,
+              99,
+              114,
+              101,
+              100,
+              101,
+              110,
+              116,
+              105,
+              97,
+              108,
+              115,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 150,
+          "responseSize": 28
+        },
+        "id": "790d10ed-2068-4ebe-89cd-73a55a475878",
+        "assertions": [
+          {
+            "assertion": "Status code is 200 (observed demo API contract)",
+            "skipped": false
+          },
+          {
+            "assertion": "Reason is Bad credentials",
+            "skipped": false
+          },
+          {
+            "assertion": "Token is not returned",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "61faac0b-2b2a-4d3a-bbcf-56ffc938fa65",
+          "length": 12,
+          "cycles": 1,
+          "position": 3,
+          "iteration": 0,
+          "httpRequestId": "a6bd9586-1e70-4adc-9300-058742cc1d79"
+        },
+        "item": {
+          "id": "8f1a0caf-1b71-45fa-b1b9-542c271cfee7",
+          "name": "POST /booking — create booking",
+          "request": {
+            "description": {
+              "content": "Создание бронирования и сохранение bookingid в переменной коллекции для последующих запросов.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "booking"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"{{qa_firstname}}\",\n  \"lastname\": \"QA\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"{{qa_checkin}}\",\n    \"checkout\": \"{{qa_checkout}}\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "id": "b8f59a13-66e8-432c-8603-039bcecb39b7",
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "const stamp = Date.now();",
+                  "pm.collectionVariables.set(\"qa_firstname\", \"AliQA\" + stamp);",
+                  "function fmt(d) { return d.toISOString().slice(0, 10); }",
+                  "const now = new Date();",
+                  "const checkin = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 30));",
+                  "const checkout = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 32));",
+                  "pm.collectionVariables.set(\"qa_checkin\", fmt(checkin));",
+                  "pm.collectionVariables.set(\"qa_checkout\", fmt(checkout));",
+                  "})();"
+                ],
+                "_lastExecutionId": "fec167c1-2e50-479f-baa1-61b37165229e"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "id": "5064acb9-36aa-4e86-b98e-4a54e30b12c1",
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response has numeric bookingid\", function () {",
+                  "    pm.expect(data.bookingid).to.be.a(\"number\");",
+                  "});",
+                  "pm.test(\"Booking echoes request data\", function () {",
+                  "    pm.expect(data.booking.firstname).to.eql(pm.collectionVariables.get(\"qa_firstname\"));",
+                  "    pm.expect(data.booking.lastname).to.eql(\"QA\");",
+                  "    pm.expect(data.booking.totalprice).to.eql(150);",
+                  "    pm.expect(data.booking.depositpaid).to.eql(true);",
+                  "    pm.expect(data.booking.bookingdates.checkin).to.eql(pm.collectionVariables.get(\"qa_checkin\"));",
+                  "    pm.expect(data.booking.bookingdates.checkout).to.eql(pm.collectionVariables.get(\"qa_checkout\"));",
+                  "    pm.expect(data.booking.additionalneeds).to.eql(\"Breakfast\");",
+                  "});",
+                  "pm.collectionVariables.set(\"bookingid\", data.bookingid);",
+                  "})();"
+                ],
+                "_lastExecutionId": "e9e15c88-9a9f-46e4-be48-fba3ca1ee3c0"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Создание бронирования и сохранение bookingid в переменной коллекции для последующих запросов.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "booking"
+            ],
+            "host": [
+              "restful-booker",
+              "herokuapp",
+              "com"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "ae455f01-d28e-4b1e-9822-841548a039d8",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "restful-booker.herokuapp.com",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "220",
+              "system": true
+            }
+          ],
+          "method": "POST",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"firstname\": \"AliQA1798028955717\",\n  \"lastname\": \"QA\",\n  \"totalprice\": 150,\n  \"depositpaid\": true,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-22\",\n    \"checkout\": \"2027-01-24\"\n  },\n  \"additionalneeds\": \"Breakfast\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "9311b867-dc5a-459b-95bf-9021207df348",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Length",
+              "value": "209"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 23 Dec 2026 12:29:15 GMT"
+            },
+            {
+              "key": "Etag",
+              "value": "W/\"d1-c4qOR+FpEPm/A5bRwXBMz8NNNkI\""
+            },
+            {
+              "key": "Nel",
+              "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+            },
+            {
+              "key": "Report-To",
+              "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=XZpTgw%2F%2FfjqOZEn5ALHafQI3RCdTOXu0gYOvOqNPCBU%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1798028955\"}],\"max_age\":3600}"
+            },
+            {
+              "key": "Reporting-Endpoints",
+              "value": "heroku-nel=\"https://nel.heroku.com/reports?s=XZpTgw%2F%2FfjqOZEn5ALHafQI3RCdTOXu0gYOvOqNPCBU%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1798028955\""
+            },
+            {
+              "key": "Server",
+              "value": "Heroku"
+            },
+            {
+              "key": "Via",
+              "value": "1.1 heroku-router"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              98,
+              111,
+              111,
+              107,
+              105,
+              110,
+              103,
+              105,
+              100,
+              34,
+              58,
+              52,
+              52,
+              50,
+              49,
+              44,
+              34,
+              98,
+              111,
+              111,
+              107,
+              105,
+              110,
+              103,
+              34,
+              58,
+              123,
+              34,
+              102,
+              105,
+              114,
+              115,
+              116,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              65,
+              108,
+              105,
+              81,
+              65,
+              49,
+              55,
+              57,
+              56,
+              48,
+              50,
+              56,
+              57,
+              53,
+              53,
+              55,
+              49,
+              55,
+              34,
+              44,
+              34,
+              108,
+              97,
+              115,
+              116,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              81,
+              65,
+              34,
+              44,
+              34,
+              116,
+              111,
+              116,
+              97,
+              108,
+              112,
+              114,
+              105,
+              99,
+              101,
+              34,
+              58,
+              49,
+              53,
+              48,
+              44,
+              34,
+              100,
+              101,
+              112,
+              111,
+              115,
+              105,
+              116,
+              112,
+              97,
+              105,
+              100,
+              34,
+              58,
+              116,
+              114,
+              117,
+              101,
+              44,
+              34,
+              98,
+              111,
+              111,
+              107,
+              105,
+              110,
+              103,
+              100,
+              97,
+              116,
+              101,
+              115,
+              34,
+              58,
+              123,
+              34,
+              99,
+              104,
+              101,
+              99,
+              107,
+              105,
+              110,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              55,
+              45,
+              48,
+              49,
+              45,
+              50,
+              50,
+              34,
+              44,
+              34,
+              99,
+              104,
+              101,
+              99,
+              107,
+              111,
+              117,
+              116,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              55,
+              45,
+              48,
+              49,
+              45,
+              50,
+              52,
+              34,
+              125,
+              44,
+              34,
+              97,
+              100,
+              100,
+              105,
+              116,
+              105,
+              111,
+              110,
+              97,
+              108,
+              110,
+              101,
+              101,
+              100,
+              115,
+              34,
+              58,
+              34,
+              66,
+              114,
+              101,
+              97,
+              107,
+              102,
+              97,
+              115,
+              116,
+              34,
+              125,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 150,
+          "responseSize": 209
+        },
+        "id": "8f1a0caf-1b71-45fa-b1b9-542c271cfee7",
+        "assertions": [
+          {
+            "assertion": "Status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Response has numeric bookingid",
+            "skipped": false
+          },
+          {
+            "assertion": "Booking echoes request data",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "cd35e028-f71b-434c-a7c5-1377c2d8e370",
+          "length": 12,
+          "cycles": 1,
+          "position": 4,
+          "iteration": 0,
+          "httpRequestId": "cd14fce7-9c1c-4781-a0e8-a629c5e155d7"
+        },
+        "item": {
+          "id": "952e68e3-5ba3-4d23-9f2c-a31895606c9e",
+          "name": "GET /booking/{id} — read created booking",
+          "request": {
+            "description": {
+              "content": "Получение созданной брони и сверка сохранённых полей.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "booking",
+                "{{bookingid}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "b87e7517-7796-4e4a-9814-e4fbe126e6e7",
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Returned booking matches created booking\", function () {",
+                  "    pm.expect(data.firstname).to.eql(pm.collectionVariables.get(\"qa_firstname\"));",
+                  "    pm.expect(data.lastname).to.eql(\"QA\");",
+                  "    pm.expect(data.totalprice).to.eql(150);",
+                  "    pm.expect(data.depositpaid).to.eql(true);",
+                  "    pm.expect(data.additionalneeds).to.eql(\"Breakfast\");",
+                  "    pm.expect(data.bookingdates.checkin).to.eql(pm.collectionVariables.get(\"qa_checkin\"));",
+                  "    pm.expect(data.bookingdates.checkout).to.eql(pm.collectionVariables.get(\"qa_checkout\"));",
+                  "});",
+                  "})();"
+                ],
+                "_lastExecutionId": "c09c638a-6c7b-4e0c-bd59-79185273c9f4"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Получение созданной брони и сверка сохранённых полей.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "booking",
+              "4421"
+            ],
+            "host": [
+              "restful-booker",
+              "herokuapp",
+              "com"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "6b108d71-66fc-46f7-997e-274a46aff4c1",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "restful-booker.herokuapp.com",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "0c5feee0-558b-4747-ae00-b1767002a1c9",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Length",
+              "value": "180"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 23 Dec 2026 12:29:15 GMT"
+            },
+            {
+              "key": "Etag",
+              "value": "W/\"b4-gXfeqWvZDGNiYCd4zbL7a5PpJgA\""
+            },
+            {
+              "key": "Nel",
+              "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+            },
+            {
+              "key": "Report-To",
+              "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=XZpTgw%2F%2FfjqOZEn5ALHafQI3RCdTOXu0gYOvOqNPCBU%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1798028955\"}],\"max_age\":3600}"
+            },
+            {
+              "key": "Reporting-Endpoints",
+              "value": "heroku-nel=\"https://nel.heroku.com/reports?s=XZpTgw%2F%2FfjqOZEn5ALHafQI3RCdTOXu0gYOvOqNPCBU%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1798028955\""
+            },
+            {
+              "key": "Server",
+              "value": "Heroku"
+            },
+            {
+              "key": "Via",
+              "value": "1.1 heroku-router"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              102,
+              105,
+              114,
+              115,
+              116,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              65,
+              108,
+              105,
+              81,
+              65,
+              49,
+              55,
+              57,
+              56,
+              48,
+              50,
+              56,
+              57,
+              53,
+              53,
+              55,
+              49,
+              55,
+              34,
+              44,
+              34,
+              108,
+              97,
+              115,
+              116,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              81,
+              65,
+              34,
+              44,
+              34,
+              116,
+              111,
+              116,
+              97,
+              108,
+              112,
+              114,
+              105,
+              99,
+              101,
+              34,
+              58,
+              49,
+              53,
+              48,
+              44,
+              34,
+              100,
+              101,
+              112,
+              111,
+              115,
+              105,
+              116,
+              112,
+              97,
+              105,
+              100,
+              34,
+              58,
+              116,
+              114,
+              117,
+              101,
+              44,
+              34,
+              98,
+              111,
+              111,
+              107,
+              105,
+              110,
+              103,
+              100,
+              97,
+              116,
+              101,
+              115,
+              34,
+              58,
+              123,
+              34,
+              99,
+              104,
+              101,
+              99,
+              107,
+              105,
+              110,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              55,
+              45,
+              48,
+              49,
+              45,
+              50,
+              50,
+              34,
+              44,
+              34,
+              99,
+              104,
+              101,
+              99,
+              107,
+              111,
+              117,
+              116,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              55,
+              45,
+              48,
+              49,
+              45,
+              50,
+              52,
+              34,
+              125,
+              44,
+              34,
+              97,
+              100,
+              100,
+              105,
+              116,
+              105,
+              111,
+              110,
+              97,
+              108,
+              110,
+              101,
+              101,
+              100,
+              115,
+              34,
+              58,
+              34,
+              66,
+              114,
+              101,
+              97,
+              107,
+              102,
+              97,
+              115,
+              116,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 152,
+          "responseSize": 180
+        },
+        "id": "952e68e3-5ba3-4d23-9f2c-a31895606c9e",
+        "assertions": [
+          {
+            "assertion": "Status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Returned booking matches created booking",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "99632c7b-6247-4bf6-8963-81fffccfc9af",
+          "length": 12,
+          "cycles": 1,
+          "position": 5,
+          "iteration": 0,
+          "httpRequestId": "bc7b7858-5328-4a15-a7ed-c8f5ef7e24e2"
+        },
+        "item": {
+          "id": "4b5ddb5c-2f76-4789-9006-c53500722ca0",
+          "name": "GET /booking?firstname=... — filter",
+          "request": {
+            "description": {
+              "content": "Фильтрация по уникальному имени, сгенерированному для текущего запуска.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "booking"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [
+                {
+                  "key": "firstname",
+                  "value": "{{qa_firstname}}"
+                },
+                {
+                  "key": "lastname",
+                  "value": "QA"
+                }
+              ],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "3fea4ac6-34f9-48d8-86dc-0b241f45fe9c",
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "const list = pm.response.json();",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Response is an array\", function () {",
+                  "    pm.expect(list).to.be.an(\"array\");",
+                  "});",
+                  "pm.test(\"Filter result contains created bookingid\", function () {",
+                  "    const id = Number(pm.collectionVariables.get(\"bookingid\"));",
+                  "    pm.expect(list.map(function (x) { return x.bookingid; })).to.include(id);",
+                  "});",
+                  "})();"
+                ],
+                "_lastExecutionId": "1005a7a0-fd38-453e-9786-a4ddd95cc23b"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Фильтрация по уникальному имени, сгенерированному для текущего запуска.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "booking"
+            ],
+            "host": [
+              "restful-booker",
+              "herokuapp",
+              "com"
+            ],
+            "query": [
+              {
+                "key": "firstname",
+                "value": "AliQA1798028955717"
+              },
+              {
+                "key": "lastname",
+                "value": "QA"
+              }
+            ],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "ae9c36fa-b307-474d-96a0-a79cb7458f28",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "restful-booker.herokuapp.com",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "23dd9eb8-f840-421a-856e-38fbc42ddf63",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Length",
+              "value": "20"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 23 Dec 2026 12:29:16 GMT"
+            },
+            {
+              "key": "Etag",
+              "value": "W/\"14-wlKaGC7GeUEPbKgj9NWSAdy6nsQ\""
+            },
+            {
+              "key": "Nel",
+              "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+            },
+            {
+              "key": "Report-To",
+              "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=%2BgQBVMlbMAsdJiRbUavcPiebu3IRG2g1lv52MDd0teE%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1798028956\"}],\"max_age\":3600}"
+            },
+            {
+              "key": "Reporting-Endpoints",
+              "value": "heroku-nel=\"https://nel.heroku.com/reports?s=%2BgQBVMlbMAsdJiRbUavcPiebu3IRG2g1lv52MDd0teE%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1798028956\""
+            },
+            {
+              "key": "Server",
+              "value": "Heroku"
+            },
+            {
+              "key": "Via",
+              "value": "1.1 heroku-router"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              91,
+              123,
+              34,
+              98,
+              111,
+              111,
+              107,
+              105,
+              110,
+              103,
+              105,
+              100,
+              34,
+              58,
+              52,
+              52,
+              50,
+              49,
+              125,
+              93
+            ]
+          },
+          "cookie": [],
+          "responseTime": 151,
+          "responseSize": 20
+        },
+        "id": "4b5ddb5c-2f76-4789-9006-c53500722ca0",
+        "assertions": [
+          {
+            "assertion": "Status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Response is an array",
+            "skipped": false
+          },
+          {
+            "assertion": "Filter result contains created bookingid",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "b6c0dd17-1e03-4dfd-81af-013a5edebbf2",
+          "length": 12,
+          "cycles": 1,
+          "position": 6,
+          "iteration": 0,
+          "httpRequestId": "e4f1b03e-cbc6-4059-a906-7d0a52eb37ed"
+        },
+        "item": {
+          "id": "a3eb318c-0ae3-46e1-b0b9-330b89661b50",
+          "name": "PUT /booking/{id} — full update",
+          "request": {
+            "description": {
+              "content": "Полное обновление брони с авторизацией по cookie token.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "booking",
+                "{{bookingid}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "method": "PUT",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"{{qa_firstname}}\",\n  \"lastname\": \"QA-Updated\",\n  \"totalprice\": 200,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"{{qa_checkin}}\",\n    \"checkout\": \"{{qa_checkout}}\"\n  },\n  \"additionalneeds\": \"Late checkout\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "ad15e30e-e66e-4738-82dc-6b755f713b2d",
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Booking was fully updated\", function () {",
+                  "    pm.expect(data.firstname).to.eql(pm.collectionVariables.get(\"qa_firstname\"));",
+                  "    pm.expect(data.lastname).to.eql(\"QA-Updated\");",
+                  "    pm.expect(data.totalprice).to.eql(200);",
+                  "    pm.expect(data.depositpaid).to.eql(false);",
+                  "    pm.expect(data.additionalneeds).to.eql(\"Late checkout\");",
+                  "});",
+                  "})();"
+                ],
+                "_lastExecutionId": "e1903926-ebe6-4494-8edd-91b49cac5b16"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Полное обновление брони с авторизацией по cookie token.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "booking",
+              "4421"
+            ],
+            "host": [
+              "restful-booker",
+              "herokuapp",
+              "com"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Cookie",
+              "value": "token=660dc4f5ec05e68",
+              "system": true
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "f5b4acaf-e4bf-48b1-b7c3-27b0604d2ac8",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "restful-booker.herokuapp.com",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "233",
+              "system": true
+            }
+          ],
+          "method": "PUT",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"firstname\": \"AliQA1798028955717\",\n  \"lastname\": \"QA-Updated\",\n  \"totalprice\": 200,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-22\",\n    \"checkout\": \"2027-01-24\"\n  },\n  \"additionalneeds\": \"Late checkout\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "9900288f-0597-4098-8b51-ca227021c171",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Length",
+              "value": "193"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 23 Dec 2026 12:29:16 GMT"
+            },
+            {
+              "key": "Etag",
+              "value": "W/\"c1-pTB0s8zWSGq87s/2PSrTXxXIRWk\""
+            },
+            {
+              "key": "Nel",
+              "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+            },
+            {
+              "key": "Report-To",
+              "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=%2BgQBVMlbMAsdJiRbUavcPiebu3IRG2g1lv52MDd0teE%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1798028956\"}],\"max_age\":3600}"
+            },
+            {
+              "key": "Reporting-Endpoints",
+              "value": "heroku-nel=\"https://nel.heroku.com/reports?s=%2BgQBVMlbMAsdJiRbUavcPiebu3IRG2g1lv52MDd0teE%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1798028956\""
+            },
+            {
+              "key": "Server",
+              "value": "Heroku"
+            },
+            {
+              "key": "Via",
+              "value": "1.1 heroku-router"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              102,
+              105,
+              114,
+              115,
+              116,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              65,
+              108,
+              105,
+              81,
+              65,
+              49,
+              55,
+              57,
+              56,
+              48,
+              50,
+              56,
+              57,
+              53,
+              53,
+              55,
+              49,
+              55,
+              34,
+              44,
+              34,
+              108,
+              97,
+              115,
+              116,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              81,
+              65,
+              45,
+              85,
+              112,
+              100,
+              97,
+              116,
+              101,
+              100,
+              34,
+              44,
+              34,
+              116,
+              111,
+              116,
+              97,
+              108,
+              112,
+              114,
+              105,
+              99,
+              101,
+              34,
+              58,
+              50,
+              48,
+              48,
+              44,
+              34,
+              100,
+              101,
+              112,
+              111,
+              115,
+              105,
+              116,
+              112,
+              97,
+              105,
+              100,
+              34,
+              58,
+              102,
+              97,
+              108,
+              115,
+              101,
+              44,
+              34,
+              98,
+              111,
+              111,
+              107,
+              105,
+              110,
+              103,
+              100,
+              97,
+              116,
+              101,
+              115,
+              34,
+              58,
+              123,
+              34,
+              99,
+              104,
+              101,
+              99,
+              107,
+              105,
+              110,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              55,
+              45,
+              48,
+              49,
+              45,
+              50,
+              50,
+              34,
+              44,
+              34,
+              99,
+              104,
+              101,
+              99,
+              107,
+              111,
+              117,
+              116,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              55,
+              45,
+              48,
+              49,
+              45,
+              50,
+              52,
+              34,
+              125,
+              44,
+              34,
+              97,
+              100,
+              100,
+              105,
+              116,
+              105,
+              111,
+              110,
+              97,
+              108,
+              110,
+              101,
+              101,
+              100,
+              115,
+              34,
+              58,
+              34,
+              76,
+              97,
+              116,
+              101,
+              32,
+              99,
+              104,
+              101,
+              99,
+              107,
+              111,
+              117,
+              116,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 150,
+          "responseSize": 193
+        },
+        "id": "a3eb318c-0ae3-46e1-b0b9-330b89661b50",
+        "assertions": [
+          {
+            "assertion": "Status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Booking was fully updated",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "5b1bff8c-d839-4d4e-84bc-e851a3089dcb",
+          "length": 12,
+          "cycles": 1,
+          "position": 7,
+          "iteration": 0,
+          "httpRequestId": "d693998f-e16c-4de1-91da-c06923f28efc"
+        },
+        "item": {
+          "id": "6502ad12-3d37-4fde-8f53-12b01c1f228a",
+          "name": "PATCH /booking/{id} — partial update",
+          "request": {
+            "description": {
+              "content": "Частичное обновление: меняется только additionalneeds, остальные поля должны сохраниться.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "booking",
+                "{{bookingid}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "method": "PATCH",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"additionalneeds\": \"Dinner\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "a178beea-d157-4e8c-bf2f-d96d5d01bc84",
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "const data = pm.response.json();",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Additionalneeds changed\", function () {",
+                  "    pm.expect(data.additionalneeds).to.eql(\"Dinner\");",
+                  "});",
+                  "pm.test(\"Other fields are preserved\", function () {",
+                  "    pm.expect(data.firstname).to.eql(pm.collectionVariables.get(\"qa_firstname\"));",
+                  "    pm.expect(data.lastname).to.eql(\"QA-Updated\");",
+                  "    pm.expect(data.totalprice).to.eql(200);",
+                  "    pm.expect(data.depositpaid).to.eql(false);",
+                  "});",
+                  "})();"
+                ],
+                "_lastExecutionId": "6fe1a211-d3fa-400d-a2cd-f6ad6478383a"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Частичное обновление: меняется только additionalneeds, остальные поля должны сохраниться.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "booking",
+              "4421"
+            ],
+            "host": [
+              "restful-booker",
+              "herokuapp",
+              "com"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Cookie",
+              "value": "token=660dc4f5ec05e68",
+              "system": true
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "96cda06a-ff71-4288-b706-8325537039db",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "restful-booker.herokuapp.com",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "33",
+              "system": true
+            }
+          ],
+          "method": "PATCH",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"additionalneeds\": \"Dinner\"\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "945eab0a-3ca8-42c0-8bf1-f1df740ca1d0",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Length",
+              "value": "186"
+            },
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 23 Dec 2026 12:29:16 GMT"
+            },
+            {
+              "key": "Etag",
+              "value": "W/\"ba-RNiPghx3BAlKqtX4Rr4HkqV/Idk\""
+            },
+            {
+              "key": "Nel",
+              "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+            },
+            {
+              "key": "Report-To",
+              "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=%2BgQBVMlbMAsdJiRbUavcPiebu3IRG2g1lv52MDd0teE%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1798028956\"}],\"max_age\":3600}"
+            },
+            {
+              "key": "Reporting-Endpoints",
+              "value": "heroku-nel=\"https://nel.heroku.com/reports?s=%2BgQBVMlbMAsdJiRbUavcPiebu3IRG2g1lv52MDd0teE%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1798028956\""
+            },
+            {
+              "key": "Server",
+              "value": "Heroku"
+            },
+            {
+              "key": "Via",
+              "value": "1.1 heroku-router"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              123,
+              34,
+              102,
+              105,
+              114,
+              115,
+              116,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              65,
+              108,
+              105,
+              81,
+              65,
+              49,
+              55,
+              57,
+              56,
+              48,
+              50,
+              56,
+              57,
+              53,
+              53,
+              55,
+              49,
+              55,
+              34,
+              44,
+              34,
+              108,
+              97,
+              115,
+              116,
+              110,
+              97,
+              109,
+              101,
+              34,
+              58,
+              34,
+              81,
+              65,
+              45,
+              85,
+              112,
+              100,
+              97,
+              116,
+              101,
+              100,
+              34,
+              44,
+              34,
+              116,
+              111,
+              116,
+              97,
+              108,
+              112,
+              114,
+              105,
+              99,
+              101,
+              34,
+              58,
+              50,
+              48,
+              48,
+              44,
+              34,
+              100,
+              101,
+              112,
+              111,
+              115,
+              105,
+              116,
+              112,
+              97,
+              105,
+              100,
+              34,
+              58,
+              102,
+              97,
+              108,
+              115,
+              101,
+              44,
+              34,
+              98,
+              111,
+              111,
+              107,
+              105,
+              110,
+              103,
+              100,
+              97,
+              116,
+              101,
+              115,
+              34,
+              58,
+              123,
+              34,
+              99,
+              104,
+              101,
+              99,
+              107,
+              105,
+              110,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              55,
+              45,
+              48,
+              49,
+              45,
+              50,
+              50,
+              34,
+              44,
+              34,
+              99,
+              104,
+              101,
+              99,
+              107,
+              111,
+              117,
+              116,
+              34,
+              58,
+              34,
+              50,
+              48,
+              50,
+              55,
+              45,
+              48,
+              49,
+              45,
+              50,
+              52,
+              34,
+              125,
+              44,
+              34,
+              97,
+              100,
+              100,
+              105,
+              116,
+              105,
+              111,
+              110,
+              97,
+              108,
+              110,
+              101,
+              101,
+              100,
+              115,
+              34,
+              58,
+              34,
+              68,
+              105,
+              110,
+              110,
+              101,
+              114,
+              34,
+              125
+            ]
+          },
+          "cookie": [],
+          "responseTime": 151,
+          "responseSize": 186
+        },
+        "id": "6502ad12-3d37-4fde-8f53-12b01c1f228a",
+        "assertions": [
+          {
+            "assertion": "Status code is 200",
+            "skipped": false
+          },
+          {
+            "assertion": "Additionalneeds changed",
+            "skipped": false
+          },
+          {
+            "assertion": "Other fields are preserved",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "267940cd-069a-4db7-9807-9761b709d461",
+          "length": 12,
+          "cycles": 1,
+          "position": 8,
+          "iteration": 0,
+          "httpRequestId": "95f5aa76-52e2-4467-97b1-1ed5fb3af87f"
+        },
+        "item": {
+          "id": "09f05564-09e4-4a72-8150-04036f8a0726",
+          "name": "DELETE /booking/{id} — delete booking",
+          "request": {
+            "description": {
+              "content": "Удаление брони с авторизацией. Restful Booker документирует ответ 201 Created.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "booking",
+                "{{bookingid}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Cookie",
+                "value": "token={{token}}"
+              }
+            ],
+            "method": "DELETE"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "2bcf931d-6c43-4d34-b4d9-1f81b6d3dc80",
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"Body is Created\", function () {",
+                  "    pm.expect(pm.response.text()).to.eql(\"Created\");",
+                  "});",
+                  "})();"
+                ],
+                "_lastExecutionId": "895c2b74-69a8-4ff3-9304-57b1f225921b"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Удаление брони с авторизацией. Restful Booker документирует ответ 201 Created.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "booking",
+              "4421"
+            ],
+            "host": [
+              "restful-booker",
+              "herokuapp",
+              "com"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "Cookie",
+              "value": "token=660dc4f5ec05e68",
+              "system": true
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "290e9c17-3130-4384-acf4-925d163bcdcf",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "restful-booker.herokuapp.com",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "DELETE"
+        },
+        "response": {
+          "id": "3a71d77b-9e35-4497-a615-952f29384992",
+          "status": "Created",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Length",
+              "value": "7"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/plain; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 23 Dec 2026 12:29:16 GMT"
+            },
+            {
+              "key": "Etag",
+              "value": "W/\"7-rM9AyJuqT6iOan/xHh+AW+7K/T8\""
+            },
+            {
+              "key": "Nel",
+              "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+            },
+            {
+              "key": "Report-To",
+              "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=%2BgQBVMlbMAsdJiRbUavcPiebu3IRG2g1lv52MDd0teE%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1798028956\"}],\"max_age\":3600}"
+            },
+            {
+              "key": "Reporting-Endpoints",
+              "value": "heroku-nel=\"https://nel.heroku.com/reports?s=%2BgQBVMlbMAsdJiRbUavcPiebu3IRG2g1lv52MDd0teE%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1798028956\""
+            },
+            {
+              "key": "Server",
+              "value": "Heroku"
+            },
+            {
+              "key": "Via",
+              "value": "1.1 heroku-router"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              67,
+              114,
+              101,
+              97,
+              116,
+              101,
+              100
+            ]
+          },
+          "cookie": [],
+          "responseTime": 152,
+          "responseSize": 7
+        },
+        "id": "09f05564-09e4-4a72-8150-04036f8a0726",
+        "assertions": [
+          {
+            "assertion": "Status code is 201",
+            "skipped": false
+          },
+          {
+            "assertion": "Body is Created",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "99c75622-051d-4556-a484-bce57b6db7ce",
+          "length": 12,
+          "cycles": 1,
+          "position": 9,
+          "iteration": 0,
+          "httpRequestId": "afe4838d-3d52-402c-bd60-98d8dfd32428"
+        },
+        "item": {
+          "id": "061cd3cf-1733-458d-ab4b-f98fecef6255",
+          "name": "GET /booking/{id} — deleted booking returns 404",
+          "request": {
+            "description": {
+              "content": "Негативная проверка: удалённая бронь больше не доступна.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "booking",
+                "{{bookingid}}"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "c8d385ea-8ae3-447d-9c0a-497ea298e87a",
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "})();"
+                ],
+                "_lastExecutionId": "a5350e78-fd66-40b0-a6f3-193e70be315b"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Негативная проверка: удалённая бронь больше не доступна.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "booking",
+              "4421"
+            ],
+            "host": [
+              "restful-booker",
+              "herokuapp",
+              "com"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "f76ce769-8c0a-4a5d-90bd-99e8e818b290",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "restful-booker.herokuapp.com",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "d59a6c70-e884-425c-9254-91d3f3ef8e6c",
+          "status": "Not Found",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Length",
+              "value": "9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/plain; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 23 Dec 2026 12:29:17 GMT"
+            },
+            {
+              "key": "Etag",
+              "value": "W/\"9-0gXL1ngzMqISxa6S1zx3F4wtLyg\""
+            },
+            {
+              "key": "Nel",
+              "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+            },
+            {
+              "key": "Report-To",
+              "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=pDQ5vyvmVELs4TE4Qlg0mlIXyPu1Q3Z8h08ObmUPiyc%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1798028957\"}],\"max_age\":3600}"
+            },
+            {
+              "key": "Reporting-Endpoints",
+              "value": "heroku-nel=\"https://nel.heroku.com/reports?s=pDQ5vyvmVELs4TE4Qlg0mlIXyPu1Q3Z8h08ObmUPiyc%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1798028957\""
+            },
+            {
+              "key": "Server",
+              "value": "Heroku"
+            },
+            {
+              "key": "Via",
+              "value": "1.1 heroku-router"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              78,
+              111,
+              116,
+              32,
+              70,
+              111,
+              117,
+              110,
+              100
+            ]
+          },
+          "cookie": [],
+          "responseTime": 152,
+          "responseSize": 9
+        },
+        "id": "061cd3cf-1733-458d-ab4b-f98fecef6255",
+        "assertions": [
+          {
+            "assertion": "Status code is 404",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "60eb27a4-ff8a-41ad-9a25-c8a07e8c773f",
+          "length": 12,
+          "cycles": 1,
+          "position": 10,
+          "iteration": 0,
+          "httpRequestId": "8908a528-ad75-44e8-a571-b64b058b33a9"
+        },
+        "item": {
+          "id": "0ff4c3c7-3ee4-44d7-8937-69848fe0fd3d",
+          "name": "GET /booking/{missing id} — 404",
+          "request": {
+            "description": {
+              "content": "Негативная проверка: несуществующий идентификатор возвращает 404.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "booking",
+                "999999999"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "GET"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "c30a1e18-e2fd-40a1-ab10-e0196cef4d7c",
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test(\"Status code is 404\", function () {",
+                  "    pm.response.to.have.status(404);",
+                  "});",
+                  "})();"
+                ],
+                "_lastExecutionId": "24a7ee95-2660-4c4d-8ea7-1d49e6c8971f"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Негативная проверка: несуществующий идентификатор возвращает 404.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "booking",
+              "999999999"
+            ],
+            "host": [
+              "restful-booker",
+              "herokuapp",
+              "com"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "96bf4c1e-9b6e-4e19-8543-4f12f65e2a0a",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "restful-booker.herokuapp.com",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            }
+          ],
+          "method": "GET"
+        },
+        "response": {
+          "id": "7b9fc1fb-6d9e-453f-9f8d-dbe4efd37a00",
+          "status": "Not Found",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Length",
+              "value": "9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/plain; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 23 Dec 2026 12:29:17 GMT"
+            },
+            {
+              "key": "Etag",
+              "value": "W/\"9-0gXL1ngzMqISxa6S1zx3F4wtLyg\""
+            },
+            {
+              "key": "Nel",
+              "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+            },
+            {
+              "key": "Report-To",
+              "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=pDQ5vyvmVELs4TE4Qlg0mlIXyPu1Q3Z8h08ObmUPiyc%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1798028957\"}],\"max_age\":3600}"
+            },
+            {
+              "key": "Reporting-Endpoints",
+              "value": "heroku-nel=\"https://nel.heroku.com/reports?s=pDQ5vyvmVELs4TE4Qlg0mlIXyPu1Q3Z8h08ObmUPiyc%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1798028957\""
+            },
+            {
+              "key": "Server",
+              "value": "Heroku"
+            },
+            {
+              "key": "Via",
+              "value": "1.1 heroku-router"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              78,
+              111,
+              116,
+              32,
+              70,
+              111,
+              117,
+              110,
+              100
+            ]
+          },
+          "cookie": [],
+          "responseTime": 152,
+          "responseSize": 9
+        },
+        "id": "0ff4c3c7-3ee4-44d7-8937-69848fe0fd3d",
+        "assertions": [
+          {
+            "assertion": "Status code is 404",
+            "skipped": false
+          }
+        ]
+      },
+      {
+        "cursor": {
+          "ref": "02ed2fd5-8206-4e2c-9399-1c7d22a57e1e",
+          "length": 12,
+          "cycles": 1,
+          "position": 11,
+          "iteration": 0,
+          "httpRequestId": "f435137d-708b-4969-abb3-7bd6519b2cae"
+        },
+        "item": {
+          "id": "8c2d9251-2cdf-44da-ad6a-e2961c0ac6a0",
+          "name": "PUT /booking/{id} — without token is rejected",
+          "request": {
+            "description": {
+              "content": "Негативная проверка доступа: изменение без токена должно быть запрещено. Запрос не должен изменить данные.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "booking",
+                "1"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "PUT",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"firstname\": \"Unauthorized\",\n  \"lastname\": \"Request\",\n  \"totalprice\": 1,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-01\",\n    \"checkout\": \"2027-01-02\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "id": "664f8555-6b37-41da-9dad-570e325b129e",
+                "type": "text/javascript",
+                "exec": [
+                  "(function () {",
+                  "pm.test(\"Status code is 403\", function () {",
+                  "    pm.response.to.have.status(403);",
+                  "});",
+                  "})();"
+                ],
+                "_lastExecutionId": "e6c79f86-5bf5-4f62-a44d-ae5ff111e0b2"
+              }
+            }
+          ]
+        },
+        "request": {
+          "description": {
+            "content": "Негативная проверка доступа: изменение без токена должно быть запрещено. Запрос не должен изменить данные.",
+            "type": "text/plain"
+          },
+          "url": {
+            "protocol": "https",
+            "path": [
+              "booking",
+              "1"
+            ],
+            "host": [
+              "restful-booker",
+              "herokuapp",
+              "com"
+            ],
+            "query": [],
+            "variable": []
+          },
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Accept",
+              "value": "application/json"
+            },
+            {
+              "key": "User-Agent",
+              "value": "PostmanRuntime/7.39.1",
+              "system": true
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-cache",
+              "system": true
+            },
+            {
+              "key": "Postman-Token",
+              "value": "a57b2c27-7e89-4f3c-a305-d3f3f9be890f",
+              "system": true
+            },
+            {
+              "key": "Host",
+              "value": "restful-booker.herokuapp.com",
+              "system": true
+            },
+            {
+              "key": "Accept-Encoding",
+              "value": "gzip, deflate, br",
+              "system": true
+            },
+            {
+              "key": "Connection",
+              "value": "keep-alive",
+              "system": true
+            },
+            {
+              "key": "Content-Length",
+              "value": "184",
+              "system": true
+            }
+          ],
+          "method": "PUT",
+          "body": {
+            "mode": "raw",
+            "raw": "{\n  \"firstname\": \"Unauthorized\",\n  \"lastname\": \"Request\",\n  \"totalprice\": 1,\n  \"depositpaid\": false,\n  \"bookingdates\": {\n    \"checkin\": \"2027-01-01\",\n    \"checkout\": \"2027-01-02\"\n  }\n}",
+            "options": {
+              "raw": {
+                "language": "json"
+              }
+            }
+          }
+        },
+        "response": {
+          "id": "250a8649-a8d4-4dab-bc75-ed6f974f93c5",
+          "status": "Forbidden",
+          "code": 403,
+          "header": [
+            {
+              "key": "Content-Length",
+              "value": "9"
+            },
+            {
+              "key": "Content-Type",
+              "value": "text/plain; charset=utf-8"
+            },
+            {
+              "key": "Date",
+              "value": "Wed, 23 Dec 2026 12:29:17 GMT"
+            },
+            {
+              "key": "Etag",
+              "value": "W/\"9-PatfYBLj4Um1qTm5zrukoLhNyPU\""
+            },
+            {
+              "key": "Nel",
+              "value": "{\"report_to\":\"heroku-nel\",\"response_headers\":[\"Via\"],\"max_age\":3600,\"success_fraction\":0.01,\"failure_fraction\":0.1}"
+            },
+            {
+              "key": "Report-To",
+              "value": "{\"group\":\"heroku-nel\",\"endpoints\":[{\"url\":\"https://nel.heroku.com/reports?s=pDQ5vyvmVELs4TE4Qlg0mlIXyPu1Q3Z8h08ObmUPiyc%3D\\u0026sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add\\u0026ts=1798028957\"}],\"max_age\":3600}"
+            },
+            {
+              "key": "Reporting-Endpoints",
+              "value": "heroku-nel=\"https://nel.heroku.com/reports?s=pDQ5vyvmVELs4TE4Qlg0mlIXyPu1Q3Z8h08ObmUPiyc%3D&sid=c46efe9b-d3d2-4a0c-8c76-bfafa16c5add&ts=1798028957\""
+            },
+            {
+              "key": "Server",
+              "value": "Heroku"
+            },
+            {
+              "key": "Via",
+              "value": "1.1 heroku-router"
+            },
+            {
+              "key": "X-Powered-By",
+              "value": "Express"
+            }
+          ],
+          "stream": {
+            "type": "Buffer",
+            "data": [
+              70,
+              111,
+              114,
+              98,
+              105,
+              100,
+              100,
+              101,
+              110
+            ]
+          },
+          "cookie": [],
+          "responseTime": 153,
+          "responseSize": 9
+        },
+        "id": "8c2d9251-2cdf-44da-ad6a-e2961c0ac6a0",
+        "assertions": [
+          {
+            "assertion": "Status code is 403",
+            "skipped": false
+          }
+        ]
+      }
+    ],
+    "transfers": {
+      "responseTotal": 884
+    },
+    "failures": [],
+    "error": null
+  }
+}

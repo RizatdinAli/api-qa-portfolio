@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="Restful Booker — API QA Portfolio" tests="12" time="2.235">
+  <testsuite name="01. Health / GET /ping — health check" id="012abb37-6da8-4e92-a8a8-eabc16eaee88" timestamp="2026-12-23T12:29:14.575Z" tests="2" failures="0" errors="0" time="0.567">
+    <testcase name="Status code is 201" time="0.567" classname="01HealthGetPingHealthCheck"/>
+    <testcase name="Body is Created" time="0.567" classname="01HealthGetPingHealthCheck"/>
+  </testsuite>
+  <testsuite name="02. Auth / POST /auth — get token" id="8acfcd65-0196-4d6d-8914-0197b8abea05" timestamp="2026-12-23T12:29:14.575Z" tests="2" failures="0" errors="0" time="0.155">
+    <testcase name="Status code is 200" time="0.155" classname="02AuthPostAuthGetToken"/>
+    <testcase name="Response contains a non-empty token" time="0.155" classname="02AuthPostAuthGetToken"/>
+  </testsuite>
+  <testsuite name="02. Auth / POST /auth — invalid credentials" id="790d10ed-2068-4ebe-89cd-73a55a475878" timestamp="2026-12-23T12:29:14.575Z" tests="3" failures="0" errors="0" time="0.150">
+    <testcase name="Status code is 200 (observed demo API contract)" time="0.150" classname="02AuthPostAuthInvalidCredentials"/>
+    <testcase name="Reason is Bad credentials" time="0.150" classname="02AuthPostAuthInvalidCredentials"/>
+    <testcase name="Token is not returned" time="0.150" classname="02AuthPostAuthInvalidCredentials"/>
+  </testsuite>
+  <testsuite name="03. Booking lifecycle / POST /booking — create booking" id="8f1a0caf-1b71-45fa-b1b9-542c271cfee7" timestamp="2026-12-23T12:29:14.575Z" tests="3" failures="0" errors="0" time="0.150">
+    <testcase name="Status code is 200" time="0.150" classname="03BookingLifecyclePostBookingCreateBooking"/>
+    <testcase name="Response has numeric bookingid" time="0.150" classname="03BookingLifecyclePostBookingCreateBooking"/>
+    <testcase name="Booking echoes request data" time="0.150" classname="03BookingLifecyclePostBookingCreateBooking"/>
+  </testsuite>
+  <testsuite name="03. Booking lifecycle / GET /booking/{id} — read created booking" id="952e68e3-5ba3-4d23-9f2c-a31895606c9e" timestamp="2026-12-23T12:29:14.575Z" tests="2" failures="0" errors="0" time="0.152">
+    <testcase name="Status code is 200" time="0.152" classname="03BookingLifecycleGetBookingIdReadCreatedBooking"/>
+    <testcase name="Returned booking matches created booking" time="0.152" classname="03BookingLifecycleGetBookingIdReadCreatedBooking"/>
+  </testsuite>
+  <testsuite name="03. Booking lifecycle / GET /booking?firstname=... — filter" id="4b5ddb5c-2f76-4789-9006-c53500722ca0" timestamp="2026-12-23T12:29:14.575Z" tests="3" failures="0" errors="0" time="0.151">
+    <testcase name="Status code is 200" time="0.151" classname="03BookingLifecycleGetBookingFirstnameFilter"/>
+    <testcase name="Response is an array" time="0.151" classname="03BookingLifecycleGetBookingFirstnameFilter"/>
+    <testcase name="Filter result contains created bookingid" time="0.151" classname="03BookingLifecycleGetBookingFirstnameFilter"/>
+  </testsuite>
+  <testsuite name="03. Booking lifecycle / PUT /booking/{id} — full update" id="a3eb318c-0ae3-46e1-b0b9-330b89661b50" timestamp="2026-12-23T12:29:14.575Z" tests="2" failures="0" errors="0" time="0.150">
+    <testcase name="Status code is 200" time="0.150" classname="03BookingLifecyclePutBookingIdFullUpdate"/>
+    <testcase name="Booking was fully updated" time="0.150" classname="03BookingLifecyclePutBookingIdFullUpdate"/>
+  </testsuite>
+  <testsuite name="03. Booking lifecycle / PATCH /booking/{id} — partial update" id="6502ad12-3d37-4fde-8f53-12b01c1f228a" timestamp="2026-12-23T12:29:14.575Z" tests="3" failures="0" errors="0" time="0.151">
+    <testcase name="Status code is 200" time="0.151" classname="03BookingLifecyclePatchBookingIdPartialUpdate"/>
+    <testcase name="Additionalneeds changed" time="0.151" classname="03BookingLifecyclePatchBookingIdPartialUpdate"/>
+    <testcase name="Other fields are preserved" time="0.151" classname="03BookingLifecyclePatchBookingIdPartialUpdate"/>
+  </testsuite>
+  <testsuite name="03. Booking lifecycle / DELETE /booking/{id} — delete booking" id="09f05564-09e4-4a72-8150-04036f8a0726" timestamp="2026-12-23T12:29:14.575Z" tests="2" failures="0" errors="0" time="0.152">
+    <testcase name="Status code is 201" time="0.152" classname="03BookingLifecycleDeleteBookingIdDeleteBooking"/>
+    <testcase name="Body is Created" time="0.152" classname="03BookingLifecycleDeleteBookingIdDeleteBooking"/>
+  </testsuite>
+  <testsuite name="03. Booking lifecycle / GET /booking/{id} — deleted booking returns 404" id="061cd3cf-1733-458d-ab4b-f98fecef6255" timestamp="2026-12-23T12:29:14.575Z" tests="1" failures="0" errors="0" time="0.152">
+    <testcase name="Status code is 404" time="0.152" classname="03BookingLifecycleGetBookingIdDeletedBookingReturns404"/>
+  </testsuite>
+  <testsuite name="04. Negative checks / GET /booking/{missing id} — 404" id="0ff4c3c7-3ee4-44d7-8937-69848fe0fd3d" timestamp="2026-12-23T12:29:14.575Z" tests="1" failures="0" errors="0" time="0.152">
+    <testcase name="Status code is 404" time="0.152" classname="04NegativeChecksGetBookingMissingId404"/>
+  </testsuite>
+  <testsuite name="04. Negative checks / PUT /booking/{id} — without token is rejected" id="8c2d9251-2cdf-44da-ad6a-e2961c0ac6a0" timestamp="2026-12-23T12:29:14.575Z" tests="1" failures="0" errors="0" time="0.153">
+    <testcase name="Status code is 403" time="0.153" classname="04NegativeChecksPutBookingIdWithoutTokenIsRejected"/>
+  </testsuite>
+</testsuites>

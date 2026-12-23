@@ -1,0 +1,12 @@
+{
+  "name": "api-qa-portfolio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Postman/Newman API test portfolio for the public Restful Booker demo API",
+  "scripts": {
+    "test": "newman run postman/restful-booker.postman_collection.json -e environments/restful-booker.postman_environment.json --reporters cli,json,junit --reporter-json-export reports/newman-report.json --reporter-junit-export reports/newman-junit.xml"
+  },
+  "devDependencies": {
+    "newman": "6.2.3"
+  }
+}
